@@ -1,7 +1,16 @@
 # Fork Explanation and Support Standard
 
 ## Why This Fork Exists
-This fork was created to implement critical security improvements that were missing in the upstream Seerr repository. Specifically, several administrative endpoints were lacking proper permission checks, allowing regular authenticated users to perform actions that should be restricted to administrators only.
+This fork exists for two reasons, and the first one is smaller than it was originally believed to be:
+
+1. **First-run admin provisioning.** If the user table is empty and `ADMIN_EMAIL` /
+   `ADMIN_PASSWORD` are set, the server creates that admin at boot instead of requiring
+   the setup wizard.
+2. **Defense-in-depth on settings routes.** The settings router is already mounted behind
+   `isAuthenticated(Permission.ADMIN)` upstream (`server/routes/index.ts`), so this fork's
+   per-route middleware is a second layer, not the missing gate it was once documented as.
+   If you are comparing forks for a security fix, check the mount before assuming one is
+   missing — `MEMORY.md` records the measured history of that correction.
 
 ## Our Standard: You Fork, You Support
 We believe in the principle that if you fork a repository, you take on the responsibility of supporting that fork. This means:
@@ -10,7 +19,7 @@ We believe in the principle that if you fork a repository, you take on the respo
 - Being transparent about the differences between your fork and the upstream repository.
 - Contributing back to upstream when possible, especially for bug fixes and improvements that benefit the broader community.
 
-In the case of this fork, the security improvements are intended to be contributed back to the upstream Seerr project via a pull request. Until those changes are merged upstream, this fork provides a secure version of Seerr for users who require these protections immediately.
+The per-route checks in this fork are defence-in-depth only; upstream's router mount is the primary gate. Fork commits are published, so sync by merging upstream (`git fetch upstream develop && git merge upstream/develop`), never by re-basing.
 
 ## How to Use This Fork
 If you choose to use this fork, please:
