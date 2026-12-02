@@ -31,7 +31,6 @@ import { appDataPath } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
 import { dnsCache } from '@server/utils/dnsCache';
 import { getHostname } from '@server/utils/getHostname';
-import type { DnsEntries, DnsStats } from 'dns-caching';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import fs from 'fs';
@@ -88,13 +87,13 @@ settingsRoutes.post('/main', isAuthenticated(Permission.ADMIN), async (req, res)
   return res.status(200).json(settings.main);
 });
 
-settingsRoutes.get('/network', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (req, res) => {
+settingsRoutes.get('/network', isAuthenticated(Permission.ADMIN), (req, res) => {
   const settings = getSettings();
 
   res.status(200).json(settings.network);
 });
 
-settingsRoutes.post('/network', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res) => {
+settingsRoutes.post('/network', isAuthenticated(Permission.ADMIN), async (req, res) => {
   const settings = getSettings();
 
   settings.network = merge(settings.network, req.body);
@@ -103,7 +102,7 @@ settingsRoutes.post('/network', isAuthenticated(Permission.ADMIN), isAuthenticat
   return res.status(200).json(settings.network);
 });
 
-settingsRoutes.post('/main/regenerate', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.post('/main/regenerate', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const settings = getSettings();
 
   const main = await settings.regenerateApiKey();
@@ -115,13 +114,13 @@ settingsRoutes.post('/main/regenerate', isAuthenticated(Permission.ADMIN), isAut
   return res.status(200).json(filteredMainSettings(req.user, main));
 });
 
-settingsRoutes.get('/plex', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/plex', isAuthenticated(Permission.ADMIN), (_req, res) => {
   const settings = getSettings();
 
   res.status(200).json(settings.plex);
 });
 
-settingsRoutes.post('/plex', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.post('/plex', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const userRepository = getRepository(User);
   const settings = getSettings();
   try {
@@ -235,13 +234,13 @@ settingsRoutes.get('/plex/devices/servers', async (req, res, next) => {
   }
 });
 
-settingsRoutes.get('/plex/library', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/plex/library', isAuthenticated(Permission.ADMIN), (_req, res) => {
   const settings = getSettings();
 
   return res.status(200).json(settings.plex.libraries);
 });
 
-settingsRoutes.put('/plex/library/:libraryId', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.put('/plex/library/:libraryId', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const settings = getSettings();
 
   const bodyResult = libraryUpdateSchema.safeParse(req.body);
@@ -264,7 +263,7 @@ settingsRoutes.put('/plex/library/:libraryId', isAuthenticated(Permission.ADMIN)
   return res.status(200).json(library);
 });
 
-settingsRoutes.post('/plex/library/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (_req, res, next) => {
+settingsRoutes.post('/plex/library/sync', isAuthenticated(Permission.ADMIN), async (_req, res, next) => {
   const settings = getSettings();
 
   const userRepository = getRepository(User);
@@ -286,11 +285,11 @@ settingsRoutes.post('/plex/library/sync', isAuthenticated(Permission.ADMIN), isA
   return res.status(200).json(settings.plex.libraries);
 });
 
-settingsRoutes.get('/plex/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/plex/sync', isAuthenticated(Permission.ADMIN), (_req, res) => {
   return res.status(200).json(plexFullScanner.status());
 });
 
-settingsRoutes.post('/plex/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (req, res) => {
+settingsRoutes.post('/plex/sync', isAuthenticated(Permission.ADMIN), (req, res) => {
   if (req.body.cancel) {
     plexFullScanner.cancel();
   } else if (req.body.start) {
@@ -299,13 +298,13 @@ settingsRoutes.post('/plex/sync', isAuthenticated(Permission.ADMIN), isAuthentic
   return res.status(200).json(plexFullScanner.status());
 });
 
-settingsRoutes.get('/jellyfin', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/jellyfin', isAuthenticated(Permission.ADMIN), (_req, res) => {
   const settings = getSettings();
 
   res.status(200).json(settings.jellyfin);
 });
 
-settingsRoutes.post('/jellyfin', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.post('/jellyfin', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const userRepository = getRepository(User);
   const settings = getSettings();
 
@@ -362,13 +361,13 @@ settingsRoutes.post('/jellyfin', isAuthenticated(Permission.ADMIN), isAuthentica
   return res.status(200).json(settings.jellyfin);
 });
 
-settingsRoutes.get('/jellyfin/library', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/jellyfin/library', isAuthenticated(Permission.ADMIN), (_req, res) => {
   const settings = getSettings();
 
   return res.status(200).json(settings.jellyfin.libraries);
 });
 
-settingsRoutes.put('/jellyfin/library/:libraryId', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.put('/jellyfin/library/:libraryId', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const settings = getSettings();
 
   const bodyResult = libraryUpdateSchema.safeParse(req.body);
@@ -391,7 +390,7 @@ settingsRoutes.put('/jellyfin/library/:libraryId', isAuthenticated(Permission.AD
   return res.status(200).json(library);
 });
 
-settingsRoutes.post('/jellyfin/library/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (_req, res, next) => {
+settingsRoutes.post('/jellyfin/library/sync', isAuthenticated(Permission.ADMIN), async (_req, res, next) => {
   const settings = getSettings();
 
   const userRepository = getRepository(User);
@@ -455,7 +454,7 @@ settingsRoutes.post('/jellyfin/library/sync', isAuthenticated(Permission.ADMIN),
   return res.status(200).json(settings.jellyfin.libraries);
 });
 
-settingsRoutes.get('/jellyfin/users', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res) => {
+settingsRoutes.get('/jellyfin/users', isAuthenticated(Permission.ADMIN), async (req, res) => {
   const settings = getSettings();
 
   const userRepository = getRepository(User);
@@ -482,11 +481,11 @@ settingsRoutes.get('/jellyfin/users', isAuthenticated(Permission.ADMIN), isAuthe
   return res.status(200).json(users);
 });
 
-settingsRoutes.get('/jellyfin/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/jellyfin/sync', isAuthenticated(Permission.ADMIN), (_req, res) => {
   return res.status(200).json(jellyfinFullScanner.status());
 });
 
-settingsRoutes.post('/jellyfin/sync', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (req, res) => {
+settingsRoutes.post('/jellyfin/sync', isAuthenticated(Permission.ADMIN), (req, res) => {
   if (req.body.cancel) {
     jellyfinFullScanner.cancel();
   } else if (req.body.start) {
@@ -494,13 +493,13 @@ settingsRoutes.post('/jellyfin/sync', isAuthenticated(Permission.ADMIN), isAuthe
   }
   return res.status(200).json(jellyfinFullScanner.status());
 });
-settingsRoutes.get('/tautulli', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/tautulli', isAuthenticated(Permission.ADMIN), (_req, res) => {
   const settings = getSettings();
 
   res.status(200).json(settings.tautulli);
 });
 
-settingsRoutes.post('/tautulli', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (req, res, next) => {
+settingsRoutes.post('/tautulli', isAuthenticated(Permission.ADMIN), async (req, res, next) => {
   const settings = getSettings();
 
   Object.assign(settings.tautulli, req.body);
@@ -716,7 +715,7 @@ settingsRoutes.get(
   }
 );
 
-settingsRoutes.get('/jobs', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (_req, res) => {
+settingsRoutes.get('/jobs', isAuthenticated(Permission.ADMIN), (_req, res) => {
   return res.status(200).json(
     scheduledJobs.map((job) => ({
       id: job.id,
@@ -730,7 +729,7 @@ settingsRoutes.get('/jobs', isAuthenticated(Permission.ADMIN), isAuthenticated(P
   );
 });
 
-settingsRoutes.post<{ jobId: string }>('/jobs/:jobId/run', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), (req, res, next) => {
+settingsRoutes.post<{ jobId: string }>('/jobs/:jobId/run', isAuthenticated(Permission.ADMIN), (req, res, next) => {
   const scheduledJob = scheduledJobs.find((job) => job.id === req.params.jobId);
 
   if (!scheduledJob) {
@@ -812,7 +811,7 @@ settingsRoutes.post<{ jobId: JobId }>(
   }
 );
 
-settingsRoutes.get('/cache', isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), isAuthenticated(Permission.ADMIN), async (_req, res) => {
+settingsRoutes.get('/cache', isAuthenticated(Permission.ADMIN), async (_req, res) => {
   const cacheManagerCaches = cacheManager.getAllCaches();
 
   const apiCaches = Object.values(cacheManagerCaches).map((cache) => ({
@@ -822,20 +821,19 @@ settingsRoutes.get('/cache', isAuthenticated(Permission.ADMIN), isAuthenticated(
   }));
 
   const tmdbImageCache = await ImageProxy.getImageStats('tmdb');
+  const tvdbImageCache = await ImageProxy.getImageStats('tvdb');
   const avatarImageCache = await ImageProxy.getImageStats('avatar');
-
-  const stats: DnsStats | undefined = dnsCache?.getStats();
-  const entries: DnsEntries | undefined = dnsCache?.getCacheEntries();
 
   return res.status(200).json({
     apiCaches,
     imageCache: {
       tmdb: tmdbImageCache,
+      tvdb: tvdbImageCache,
       avatar: avatarImageCache,
     },
-    dnsCache: {
-      stats,
-      entries,
+    dnsCache: dnsCache && {
+      stats: dnsCache.getStats(),
+      entries: dnsCache.getCacheEntries(),
     },
   });
 });
